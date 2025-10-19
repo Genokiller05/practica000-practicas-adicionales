@@ -1,0 +1,213 @@
+Prompt 1 — Creación y configuración del proyecto
+
+Necesito un comando para crear un proyecto Flutter llamado “palindromo” en la raíz, con estas especificaciones:
+
+identificador de organización: “mx.diegosolis”
+
+plataforma objetivo: solo “android”
+
+plantilla: “app”
+
+Entrega el comando completo actualizado a Flutter 3.35+ y explica cada flag. Incluye pasos post-creación: activar Material 3, ocultar debug banner, crear carpetas core/ y features/palindrome/ con subcarpetas domain, data, presentation, e inicializar Git.
+
+
+Prompt 2 — Organización del File System (Clean Architecture)
+
+Necesito la estructura de carpetas para palindromo (Flutter 3.35+, Dart 3.9+), siguiendo Clean Architecture y SOLID:
+
+Crear features/palindrome/ con subcarpetas:
+
+domain/ (entidades, casos de uso, contratos),
+
+data/ (modelos, repositorios concretos/fuentes si se requieren luego),
+
+presentation/ (pages, widgets, cubit).
+
+Crear core/ con:
+
+theme/ (app_theme.dart, text_styles.dart, button_styles.dart, theme.dart),
+
+utils/ (helpers de strings, normalización),
+
+constants/,
+
+errors/,
+
+di/ (injector.dart).
+
+Incluye un árbol de directorios final y comandos para generarlos.
+
+Caso de uso base: evaluar si una palabra es palíndromo (ignorar mayúsculas/acentos/espacios opcionalmente).
+Explica cómo esta organización favorece escalabilidad, pruebas y mantenibilidad.
+
+
+Prompt 3 — Dependencias (estado y DI)
+
+Agrega y explica dependencias para palindromo:
+
+bloc, flutter_bloc (estado con Cubit),
+
+equatable (comparación de estados/objetos),
+
+get_it (inyección de dependencias).
+
+Entrega el comando exacto flutter pub add.
+
+Explica el rol de cada paquete en Clean Architecture.
+
+Proporciona el bloque dependencies: listo para pegar en pubspec.yaml (con sangría correcta).
+
+Guía breve para crear archivos de barril en core/theme y features/palindrome/….
+
+
+Prompt 4 — Tema y estilos (Material 3, color primario #EEB011)
+
+Genera la configuración de tema global en lib/core/theme/app_theme.dart que:
+
+use Material 3 (useMaterial3: true),
+
+oculte debugShowCheckedModeBanner,
+
+establezca el color primario a partir de #EEB011 (esquema seed),
+
+integre button_styles.dart y text_styles.dart.
+
+Además, crea:
+
+lib/core/theme/text_styles.dart (títulos, etiquetas, resultado),
+
+lib/core/theme/button_styles.dart (FAB/IconButton/ElevatedButton),
+
+lib/core/theme/theme.dart como archivo de barril.
+
+Incluye código comentado y una explicación breve del rol de cada archivo.
+
+
+Prompt 5 — Capa Domain: entidad y caso de uso
+
+Define en features/palindrome/domain:
+
+Entidad: InputWord con value (String).
+
+Caso de uso: IsPalindrome que recibe un InputWord y retorna bool.
+
+(Opcional) Contrato de repositorio para futuras fuentes (p. ej., historial).
+
+Requisitos:
+
+Considerar normalización: minúsculas, eliminación de espacios, caracteres no alfanuméricos y acentos (indica estrategia).
+
+Entregar código comentado y justificar SRP, testabilidad y bajo acoplamiento.
+
+
+Prompt 6 — State Management con Cubit
+
+Implementa en features/palindrome/presentation/cubit:
+
+PalindromeCubit con estado inmutable PalindromeState (Equatable) que mantenga:
+
+raw (entrada del usuario),
+
+normalized (procesada),
+
+isPalindrome (bool),
+
+error (String? para validaciones).
+
+Métodos: setRaw(String), normalize(), check() (usa IsPalindrome), y clear().
+
+Ejemplo de BlocProvider a nivel superior (si aplica) y BlocBuilder en la UI.
+
+Incluye código comentado y explica cómo el Cubit centraliza el estado para toda la app.
+
+
+Prompt 7 — Pantalla inicial y widgets modulares
+
+Crea PalindromePage en features/palindrome/presentation/pages/palindrome_page.dart con:
+
+AppBar y cuerpo centrado,
+
+un TextFormField para ingresar la palabra,
+
+botón primario “Verificar”,
+
+texto grande mostrando el resultado (“Es palíndromo” / “No es palíndromo”) y, opcionalmente, la forma normalizada.
+
+Divide en widgets independientes (cada uno en su archivo):
+
+word_input_field.dart (con validación y onChanged → setRaw),
+
+check_button.dart (dispara normalize() + check()),
+
+result_view.dart (lee isPalindrome y muestra el resultado),
+
+(opcional) clear_button.dart (invoca clear()).
+
+Proporciona código comentado, rutas exactas, uso de const y consumo del estado vía flutter_bloc.
+
+
+Prompt 8 — Validación y UX
+
+Añade validaciones:
+
+Campo obligatorio, longitud mínima (p. ej., ≥ 1 después de normalizar),
+
+Mensajes de error claros si el campo está vacío o inválido,
+
+deshabilitar “Verificar” cuando exista error.
+
+Usa Form con GlobalKey, controlador de texto, e indica si usarás inputFormatters o normalización “al verificar”. Considera accesibilidad (semantics, labels). Explica impacto en UX y consistencia del estado del Cubit.
+
+
+Prompt 9 — Inyección de dependencias (get_it)
+
+Configura get_it en lib/core/di/injector.dart para registrar:
+
+IsPalindrome (caso de uso),
+
+PalindromeCubit (factory o lazySingleton, justifica la elección).
+
+Muestra cómo inicializar el injector en main.dart antes de correr la app. Proporciona código comentado para registros y resolución.
+
+
+Prompt 10 — Integración en main.dart y tema
+
+Entrega un main.dart que:
+
+inicialice el injector,
+
+aplique appTheme (MD3, color #EEB011),
+
+use BlocProvider para exponer PalindromeCubit,
+
+establezca como home la PalindromePage,
+
+oculte el debug banner.
+
+Incluye código completo y comentado, usando const donde aplique.
+
+
+Prompt 11 — Pruebas (unit y widget)
+
+Proporciona ejemplos de pruebas:
+
+Unit test de IsPalindrome con casos: palabras simples (“ana”), frases con espacios (“anita lava la tina”), mayúsculas/acentos, caracteres no alfanuméricos, y no-palíndromos.
+
+Widget test de PalindromePage (ingresar valor, tap en “Verificar”, ver resultado).
+
+Usa flutter_test y explica cómo ejecutarlas con flutter test. Incluye buenas prácticas (nombres claros, patrón given/when/then).
+
+
+Prompt 12 — Build Android y buenas prácticas
+
+Lista de verificación Android:
+
+validar minSdkVersion recomendado por Flutter 3.35+,
+
+configurar nombre de paquete y versionado,
+
+firma de la app de release,
+
+comando: flutter build apk --release.
+
+Añade recomendaciones de mantenimiento de dependencias, orden del pubspec.yaml, uso de archivos de barril y limpieza de imports.

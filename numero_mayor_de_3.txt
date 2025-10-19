@@ -1,0 +1,193 @@
+Prompt 1 — Creación y configuración del proyecto
+
+Necesito un comando para crear un proyecto Flutter llamado “numero_mayor” en la raíz, con estas especificaciones:
+
+identificador de organización: “mx.diegosolis”
+
+plataforma objetivo: solo “android”
+
+plantilla: “app”
+
+Entrega el comando completo actualizado a Flutter 3.35+ y explica cada flag. Incluye pasos post-creación: activar Material 3, ocultar debug banner, crear carpetas core/ y features/mayor/ con subcarpetas domain, data, presentation, e inicializar Git.
+
+
+Prompt 2 — Organización del File System (Clean Architecture)
+
+Necesito la estructura de carpetas para numero_mayor (Flutter 3.35+, Dart 3.9+), siguiendo Clean Architecture y SOLID:
+
+Crear features/mayor/ con subcarpetas:
+
+domain/ (entidades, casos de uso, contratos),
+
+data/ (modelos, repositorios concretos, fuentes de datos),
+
+presentation/ (pages, widgets, cubit).
+
+Crear core/ con:
+
+theme/ (app_theme.dart, text_styles.dart, button_styles.dart, theme.dart),
+
+utils/, constants/, errors/, di/ (injector.dart).
+
+Incluir un árbol de directorios final y comandos para generarlos.
+
+Caso de uso base: calcular el mayor de 3 números provistos por el usuario.
+Explica cómo esta organización favorece escalabilidad, pruebas y mantenibilidad.
+
+
+Prompt 3 — Dependencias (estado y DI)
+
+Agrega y explica dependencias para numero_mayor:
+
+bloc, flutter_bloc (estado con Cubit),
+
+equatable (comparación de estados/objetos),
+
+get_it (inyección de dependencias).
+
+Entrega el comando exacto flutter pub add.
+
+Explica el rol de cada paquete en Clean Architecture.
+
+Proporciona el bloque dependencies: listo para pegar en pubspec.yaml (con sangría correcta).
+
+Guía breve para crear archivos de barril en core/theme y features/mayor/….
+
+
+Prompt 4 — Tema y estilos (Material 3, color primario #340A6B)
+
+Genera la configuración de tema global en lib/core/theme/app_theme.dart que:
+
+use Material 3 (useMaterial3: true),
+
+oculte debugShowCheckedModeBanner,
+
+establezca el color primario a partir de #340A6B (esquema seed),
+
+integre button_styles.dart y text_styles.dart.
+
+Además, crea:
+
+lib/core/theme/text_styles.dart (títulos, etiquetas, valor resultado),
+
+lib/core/theme/button_styles.dart (FAB, IconButton, ElevatedButton),
+
+lib/core/theme/theme.dart como archivo de barril.
+
+Incluye código comentado y una explicación breve del rol de cada archivo.
+
+
+Prompt 5 — Capa Domain: entidad y caso de uso
+
+Define en features/mayor/domain:
+
+Entidad: InputTriple con a, b, c (double o num).
+
+Caso de uso: GetMaxOfThree que recibe un InputTriple y retorna el máximo.
+
+(Opcional) Contrato de repositorio para futuras fuentes de datos.
+
+Entrega código comentado y justifica cómo respeta SRP, facilita tests y reduce acoplamiento.
+
+
+Prompt 6 — State Management con Cubit
+
+Implementa en features/mayor/presentation/cubit:
+
+CompareCubit con estado inmutable CompareState (Equatable) que mantenga a, b, c y max.
+
+Métodos: setA(double), setB(double), setC(double), computeMax() (usa GetMaxOfThree).
+
+Ejemplo de BlocProvider a nivel superior (si aplica) y BlocBuilder en la UI.
+
+Incluye código comentado y explica cómo el Cubit centraliza el estado global de comparación.
+
+
+Prompt 7 — Pantalla inicial y widgets modulares
+
+Crea ComparePage en features/mayor/presentation/pages/compare_page.dart con:
+
+AppBar y cuerpo centrado,
+
+tres TextFormField numéricos para a, b, c,
+
+botón primario “Calcular mayor”,
+
+texto grande con el resultado (max) y etiqueta descriptiva.
+
+Divide en widgets independientes (cada uno en su archivo):
+
+number_input_field.dart (reutilizable para a/b/c),
+
+compute_button.dart,
+
+result_view.dart.
+
+Proporciona código comentado, rutas exactas, uso de const y consumo del estado via flutter_bloc.
+
+
+Prompt 8 — Validación y UX
+
+Añade validaciones de entrada:
+
+permitir solo números (con separador decimal),
+
+mensajes de error claros si el campo está vacío o inválido,
+
+deshabilitar “Calcular mayor” cuando existan errores.
+
+Usa Form con GlobalKey, controladores, inputFormatters, y considera accesibilidad (semantics, labels). Explica impacto en UX y en la consistencia del estado del Cubit.
+
+
+Prompt 9 — Inyección de dependencias (get_it)
+
+Configura get_it en lib/core/di/injector.dart para registrar:
+
+GetMaxOfThree (caso de uso),
+
+CompareCubit (factory o lazySingleton, justifica la elección).
+
+Muestra cómo inicializar el injector en main.dart antes de correr la app. Proporciona código comentado para registros y resolución.
+
+
+Prompt 10 — Integración en main.dart y tema
+
+Entrega un main.dart que:
+
+inicialice el injector,
+
+aplique appTheme (MD3, color #340A6B),
+
+use BlocProvider para exponer CompareCubit,
+
+establezca como home la ComparePage,
+
+oculte el debug banner.
+
+Incluye código completo y comentado, usando const donde aplique.
+
+
+Prompt 11 — Pruebas (unit y widget)
+
+Proporciona ejemplos de pruebas:
+
+Unit test de GetMaxOfThree (positivos, negativos, iguales),
+
+Widget test de ComparePage (ingresar valores, tap en botón, verificar resultado).
+
+Usa flutter_test y explica cómo ejecutarlas con flutter test. Incluye buenas prácticas (nombres claros, patrón given/when/then).
+
+
+Prompt 12 — Build Android y buenas prácticas
+
+Lista de verificación Android:
+
+validar minSdkVersion recomendado por Flutter 3.35+,
+
+configurar nombre de paquete y versionado,
+
+firma de la app de release,
+
+comando: flutter build apk --release.
+
+Añade recomendaciones de mantenimiento de dependencias, orden del pubspec.yaml, uso de archivos de barril y limpieza de imports.
